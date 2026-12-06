@@ -8,7 +8,9 @@ gem "pagy"
 gem "pg", "~> 1.5"
 gem "puma", ">= 5.0"
 gem "rails", "~> 8.1.1"
-gem "redis"
+# redis 6.x hard-pins one exact redis-client version (6.1.1 → 0.31.0), which must
+# match the redis-client Sidekiq resolves — check both on every redis bump.
+gem "redis", "~> 6.1"
 gem "thruster", require: false
 gem "tzinfo-data", platforms: %i[windows jruby]
 
@@ -27,11 +29,6 @@ gem "grape-swagger-rails"
 gem "rollbar"
 gem "scout_apm"
 
-# Use the database-backed adapters for Rails.cache, Active Job, and Action Cable
-gem "solid_cable"
-gem "solid_cache"
-gem "solid_queue"
-
 group :development, :test do
   gem "debug", platforms: %i[mri windows], require: "debug/prelude"
   gem "dotenv-rails"
@@ -43,7 +40,7 @@ group :development, :test do
   # Rspec
   gem "factory_bot_rails"
   gem "faker"
-  gem "rspec-rails", "~> 8.0.2"
+  gem "rspec-rails", "~> 8.1"
 
   # Security
   gem "brakeman", require: false

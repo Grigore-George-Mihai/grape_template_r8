@@ -13,12 +13,6 @@ servers:
     hosts:
       - 192.168.0.1
     cmd: bundle exec sidekiq
-  # If you switch Active Job to Solid Queue (config/application.rb, see README), run its supervisor in a role like this,
-  # or set SOLID_QUEUE_IN_PUMA below to run it inside the web process:
-  # solid_queue:
-  #   hosts:
-  #     - 192.168.0.1
-  #   cmd: bin/jobs
 
 # Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
 # If used with Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
@@ -55,15 +49,10 @@ env:
     - SIDEKIQ_SESSION_KEY
   clear:
     # Sidekiq connects to the redis accessory over the Kamal docker network (container: <service>-redis).
+    REDIS_CACHE_URL: redis://grape_template_r8-redis:6379/0
     REDIS_SIDEKIQ_URL: redis://grape_template_r8-redis:6379/1
+    REDIS_CABLE_URL: redis://grape_template_r8-redis:6379/2
     # SIDEKIQ_CONCURRENCY: 5 # default from config/initializers/sidekiq.rb
-
-    # --- Solid Queue (opt-in, see README "Switching to Solid Queue") ---
-    # Run the Solid Queue supervisor inside the web server's Puma process (single-server setups).
-    # SOLID_QUEUE_IN_PUMA: true
-
-    # Set number of processes dedicated to Solid Queue (default: 1)
-    # JOB_CONCURRENCY: 3
 
     # Set number of cores available to the application on each server (default: 1).
     # WEB_CONCURRENCY: 2
@@ -98,7 +87,7 @@ builder:
   #
   # # Pass arguments and secrets to the Docker build process
   # args:
-  #   RUBY_VERSION: ruby-3.4.12
+  #   RUBY_VERSION: ruby-3.4.13
   # secrets:
   #   - GITHUB_TOKEN
   #   - RAILS_MASTER_KEY
@@ -109,7 +98,7 @@ builder:
 
 # Use accessory services (secrets come from .kamal/secrets).
 accessories:
-  # Redis for Sidekiq. No published port: app containers reach it over the Kamal docker network.
+  # Redis for Sidekiq, ActionCable and Rails.cache (dbs 1, 2, 0). No published port: app containers reach it over the Kamal docker network.
   redis:
     image: redis:7
     host: 192.168.0.1

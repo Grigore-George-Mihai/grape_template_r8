@@ -15,7 +15,7 @@ module ErrorHandler
 
     rescue_from ActiveRecord::RecordInvalid do |exception|
       messages = exception.record.errors.full_messages
-      error!({ errors: { status: I18n.t("errors.status.unprocessable_entity"), messages: } }, 422)
+      error!({ errors: { status: I18n.t("errors.status.unprocessable_entity"), messages: messages } }, 422)
     end
 
     # Grape validation errors

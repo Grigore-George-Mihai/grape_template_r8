@@ -30,7 +30,6 @@ module GrapeTemplateR8
     config.api_only = true
 
     # Background jobs: Active Job runs on Sidekiq (test overrides this with :test).
-    # To use Solid Queue instead, override this per environment; see README "Switching to Solid Queue".
     config.active_job.queue_adapter = :sidekiq
 
     # Route deliver_later mail to the `mailers` queue (load_defaults sets this to nil, i.e. the `default` queue).

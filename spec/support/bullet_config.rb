@@ -12,7 +12,10 @@ RSpec.configure do |config|
     else
       Bullet.start_request
       example.run
-      Bullet.perform_out_of_channel_notifications if Bullet.notification? && Bullet.raise
+      # Bullet 8 dropped the public `Bullet.raise` reader (only `raise=` is public),
+      # so we always call perform_out_of_channel_notifications and let Bullet's
+      # internal raise-config decide whether to raise vs. log.
+      Bullet.perform_out_of_channel_notifications if Bullet.notification?
       Bullet.end_request
     end
   end

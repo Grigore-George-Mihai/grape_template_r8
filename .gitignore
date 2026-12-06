@@ -67,7 +67,14 @@ Thumbs.db
 # Ignore Docker-related cache files (if any)
 .docker/
 
-# LLM / AI tools
-.claude/
+# LLM / AI tools. Only .claude/'s shared files are tracked; anything else Claude Code writes there (settings.local.json,
+# worktrees/, locks) stays ignored. A new shared folder needs its own ! line.
+.claude/*
+!.claude/skills/
+!.claude/commands/
+!.claude/agents/
+!.claude/audit-common.md
+!.claude/audit-ignore.md
+!.claude/settings.json
 .cursor/
 .copilot/

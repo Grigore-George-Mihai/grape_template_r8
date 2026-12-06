@@ -43,8 +43,9 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  config.cache_store = :solid_cache_store
+  # Rails.cache on the Redis accessory (Sidekiq and ActionCable use the same server, other dbs). Kamal sets the URL
+  # (config/deploy.yml); fetch with a nil default so a production boot without it doesn't raise.
+  config.cache_store = :redis_cache_store, { url: ENV.fetch("REDIS_CACHE_URL", nil) }
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
