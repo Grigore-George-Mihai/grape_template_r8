@@ -1,17 +1,15 @@
-# Async adapter only works within the same process, so for manually triggering cable updates from a console,
-# and seeing results in the browser, you must do so from the web console (running inside the dev process),
-# not a terminal started via bin/rails console! Add "console" to any action or any ERB template view
-# to make the web console appear.
+# ActionCable runs on Redis (the async adapter only works inside one process). Development falls back to db 2, like
+# .env.development.template; channel_prefix keeps apps apart when several share one local Redis.
 development:
-  adapter: async
+  adapter: redis
+  url: <%= ENV.fetch("REDIS_CABLE_URL", "redis://localhost:6379/2") %>
+  channel_prefix: grape_template_r8_development
 
 test:
   adapter: test
 
 production:
-  adapter: solid_cable
-  connects_to:
-    database:
-      writing: cable
-  polling_interval: 0.1.seconds
-  message_retention: 1.day
+  adapter: redis
+  # ENV[], not fetch: Rails evaluates the whole file in every environment. Kamal sets it (config/deploy.yml).
+  url: <%= ENV["REDIS_CABLE_URL"] %>
+  channel_prefix: grape_template_r8_production

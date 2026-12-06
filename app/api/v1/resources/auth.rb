@@ -14,7 +14,7 @@ module V1
           if user&.authenticate(params[:password])
             token = JwtService.encode(user_id: user.id, jti: user.jti)
             status 200
-            present({ token:, user: }, with: V1::Entities::AuthEntity)
+            present({ token: token, user: user }, with: V1::Entities::AuthEntity)
           else
             error!("Invalid email or password", 401)
           end

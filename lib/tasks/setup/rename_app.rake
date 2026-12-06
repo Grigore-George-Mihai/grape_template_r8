@@ -1,5 +1,21 @@
 # frozen_string_literal: true
 
+# Files that carry the app name; setup:rename_app rewrites them.
+RENAME_APP_FILES = %w[
+  .ruby-gemset
+  .kamal/secrets
+  .env.development.template
+  config/application.rb
+  config/cable.yml
+  config/database.yml
+  config/initializers/swagger.rb
+  config/scout_apm.yml
+  config/deploy.yml
+  docker-compose.yml
+  Dockerfile
+  README.md
+].freeze
+
 namespace :setup do
   desc "Ask for new app name and update known files"
   task rename_app: :environment do
@@ -32,24 +48,8 @@ namespace :setup do
     ]
     rename = ->(line) { replace_patterns.reduce(line) { |acc, (from, to)| acc.gsub(from, to) } }
 
-    files = %w[
-      .ruby-gemset
-      .kamal/secrets
-      .env.development.template
-      config/application.rb
-      config/cable.yml
-      config/database.yml
-      config/environments/production.rb
-      config/initializers/swagger.rb
-      config/scout_apm.yml
-      config/deploy.yml
-      docker-compose.yml
-      Dockerfile
-      README.md
-    ]
-
     changed = 0
-    files.each do |file|
+    RENAME_APP_FILES.each do |file|
       path = Rails.root.join(file)
       next unless File.exist?(path)
 

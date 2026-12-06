@@ -9,5 +9,22 @@ AllCops:
 
 # Custom
 Layout/LineLength:
+  Max: 133
   Exclude:
     - 'app/models/user.rb'
+
+# Rake namespace and task blocks accumulate every task in the namespace and tend to grow long;
+# the routes block is a DSL that grows with every route, so a length cap on it only means
+# hand-bumping the todo Max each time.
+Metrics/BlockLength:
+  Exclude:
+    - 'lib/tasks/**/*.rake'
+    - 'config/routes.rb'
+
+# House style: always write hash values out (`{ foo: foo }`, `f(year: year)`) —
+# no Ruby 3.1 value-omission shorthand. See the rails-idioms skill.
+Style/HashSyntax:
+  EnforcedShorthandSyntax: never
+
+RSpec/MultipleMemoizedHelpers:
+  Max: 10

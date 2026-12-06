@@ -11,7 +11,7 @@ bin/ci               # Full CI pipeline (rubocop → bundler-audit → brakeman 
 bin/rubocop          # Lint
 bin/brakeman         # Security static analysis
 bin/bundler-audit    # Gem vulnerability scan
-bundle exec sidekiq  # Start Sidekiq worker (bin/jobs is the opt-in Solid Queue supervisor)
+bundle exec sidekiq  # Start Sidekiq worker
 bundle exec rspec                              # Run all tests
 bundle exec rspec spec/path/to/file_spec.rb   # Run single file
 bundle exec rspec spec/path/to/file_spec.rb:5 # Run single example
@@ -19,7 +19,14 @@ bundle exec rspec spec/path/to/file_spec.rb:5 # Run single example
 
 ## Architecture
 
-This is a **Rails 8 API-only app** (no views) with [Grape](https://github.com/ruby-grape/grape) as the API framework.
+This is a **Rails 8 API-only app** (no views) with [Grape](https://github.com/ruby-grape/grape) as the API framework. Ruby 3.4.13 via rvm (3.4.0–3.4.12 have CVE-2026-132825), gemset in `.ruby-gemset`; in a non-interactive shell run `source ~/.rvm/scripts/rvm` first.
+
+### Where conventions live
+
+- **Nested `CLAUDE.md`** (auto-load when you read a file in that directory; read one explicitly when your work affects that layer without opening a file there): `spec/` (RSpec style, jobs, Bullet), `db/` (migrations).
+- **Skill:** `rails-idioms` (Ruby / Rails / Grape idioms).
+- **Commands** (read-only audits, findings only): `/audit-rails8`, `/audit-consistency`, each taking no argument (branch diff), a path, or `full`. They share `.claude/audit-common.md`; declined findings go in `.claude/audit-ignore.md`.
+- **Agents:** `rails-explorer` (read-only codebase research) and `rspec-runner` (runs specs, reports only failures).
 
 ### API Layer (`app/api/`)
 
@@ -55,7 +62,7 @@ This creates the resource file, entity, spec, and auto-mounts the resource in `a
 
 Sidekiq with Redis. Queues: `critical`, `default`, `mailers`, `maintenance` (defined in `config/initializers/sidekiq.rb`). Scheduler loads `config/scheduler/#{Rails.env}.yml` on Sidekiq startup, if that file exists (the directory only has a `.keep` for now).
 
-Active Job also runs on Sidekiq (`:test` adapter in tests). Solid Queue is opt-in — see README "Background Jobs" for the deploy setup and how to switch.
+Active Job also runs on Sidekiq (`:test` adapter in tests). **No Solid gems** (solid_queue/cache/cable, `bin/jobs` and their extra production databases were removed on purpose); don't add them back. Production `Rails.cache` (db 0) and ActionCable (db 2, dev too; test uses `:test`) run on the same Redis as Sidekiq (db 1); Kamal sets the URLs in `config/deploy.yml`.
 
 ### Testing
 
